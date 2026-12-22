@@ -17,8 +17,8 @@ const proyectos = [
         'Un servidor montado desde cero y tratado como si fuera de producción: cada sesión documentada, cada decisión justificada y cada copia de seguridad restaurada de verdad.',
       cifras: [
         { valor: '6/7', texto: 'fases completadas' },
-        { valor: '38', texto: 'sesiones documentadas' },
-        { valor: '36', texto: 'decisiones razonadas' },
+        { valor: '40', texto: 'sesiones documentadas' },
+        { valor: '40', texto: 'decisiones razonadas' },
         { valor: '58 → 78', texto: 'puntuación de Lynis' },
         { valor: '0', texto: 'puertos abiertos en el router' },
       ],
@@ -153,6 +153,78 @@ const proyectos = [
     },
   },
   {
+    slug: 'atlas-ai',
+    titulo: 'ATLAS AI · el vigilante del homelab',
+    categoria: 'Sistemas',
+    tambienEn: ['Automatización'],
+    periodo: 'Diciembre 2026 – ahora',
+    estado: 'En pruebas sobre el homelab',
+    autoria: 'Dirigido y validado por mí · construido con Codex y revisado con Claude',
+    descripcion:
+      'Plataforma privada que vigila mi homelab: detecta averías con reglas fijas, una IA local las explica en palabras sencillas y solo aplica arreglos de una lista cerrada, primero con mi permiso. La IA nunca tiene terminal ni escribe comandos, y nada sale del equipo.',
+    tecnologias: ['Python', 'FastAPI', 'SQLite FTS5', 'Ollama', 'SSH', 'Telegram', 'Pytest', 'GitHub Actions'],
+    detalle: {
+      subtitulo:
+        'La pregunta era hasta dónde se puede dejar a una IA cuidar un servidor sin perder el control. La respuesta fue separar los papeles: las reglas deciden, la IA explica, un programa aparte ejecuta y yo apruebo. Cada paso está escrito como una decisión que valido antes de seguir.',
+      cifras: [
+        { valor: '55', texto: 'decisiones registradas' },
+        { valor: '183', texto: 'pruebas en Python' },
+        { valor: '4', texto: 'pasos hasta arreglar solo' },
+        { valor: '30', texto: 'traspasos entre dos IA' },
+        { valor: '0', texto: 'comandos escritos por la IA' },
+      ],
+      fases: [
+        { nombre: 'Base y CI', estado: 'hecha', texto: 'Entorno reproducible con uv, Ruff, Pyright y pruebas en GitHub Actions, más un modelo de amenazas antes de escribir la primera línea.' },
+        { nombre: 'API segura', estado: 'hecha', texto: 'API propia con FastAPI, inicio de sesión con límite de intentos, SQLite y un laboratorio HTTPS local.' },
+        { nombre: 'Chat con IA local', estado: 'hecha', texto: 'Chat con historial que se puede exportar y borrar, sobre un modelo que corre en el portátil con Ollama. Claude queda como alternativa de pago, apagada.' },
+        { nombre: 'Ver', estado: 'hecha', texto: 'Lee el estado real del homelab (contenedores, discos, memoria y copias) y detecta ausencias, copias fallidas y datos caducados.' },
+        { nombre: 'Explicar', estado: 'hecha', texto: 'Las reglas ordenan por dónde empezar y la IA local lo cuenta con palabras sencillas. Las respuestas que parecen comandos se descartan.' },
+        { nombre: 'Arreglar con permiso', estado: 'hecha', texto: 'Tres arreglos posibles (arrancar un contenedor, repetir una copia y activar la copia programada), cada uno aprobado con contraseña y con caducidad de 5 minutos.' },
+        { nombre: 'Arreglar solo', estado: 'idea', texto: 'Construido y probado con averías simuladas: avisa por Telegram, espera 30 minutos por si lo cancelo y lo intenta una sola vez. Se activará en el mini PC.' },
+      ],
+      retos: [
+        {
+          titulo: 'La IA arrancaba lo que no debía',
+          problema:
+            'En el primer examen la IA elegía por dónde empezar y acertó 5 de 6. Falló justo en el caso más peligroso: con un disco ausente y un servicio parado, propuso arrancar el servicio, que habría escrito fuera de su disco.',
+          solucion:
+            'Quité esa decisión a la IA. Ahora unas reglas fijas ordenan las averías (datos, disco, Docker, memoria y gravedad) y la IA solo explica el orden ya decidido. En el segundo examen dio 6 respuestas válidas de 6.',
+          leccion: 'Lo que puede romper algo lo decide código que se puede probar, no un modelo.',
+        },
+        {
+          titulo: 'Pagar por cada pregunta',
+          problema: 'La primera versión usaba la API de Claude: cada pregunta costaba dinero y salía del equipo.',
+          solucion:
+            'Pasé a una IA local con Ollama. Medí dos modelos en mi portátil, sin gráfica dedicada: uno de 7B a 3,4 tokens por segundo y uno de 3B a 12,7. Me quedé con el pequeño y dejé Claude como alternativa apagada.',
+          leccion: 'Medir en el hardware que tengo antes de elegir, no fiarme de las comparativas.',
+        },
+        {
+          titulo: 'Un modelo pequeño se inventa cosas',
+          problema: 'En una prueba sobre DHCP, el modelo local se inventó un ping de confirmación que nadie había hecho.',
+          solucion:
+            'Los pasos con comandos están escritos a mano y nunca se envían al modelo. La pantalla avisa de que la explicación puede equivocarse, y una respuesta que contenga algo parecido a un comando se descarta.',
+          leccion: 'Diseñar contando con que la IA se equivocará, no esperando que no lo haga.',
+        },
+        {
+          titulo: 'Leer el servidor sin darle las llaves',
+          problema: 'ATLAS tenía que ver el estado del homelab sin acceso de administrador, sin el socket de Docker y sin mi clave personal.',
+          solucion:
+            'El servidor escribe su estado en un fichero y ATLAS lo recoge por SSH con una clave propia limitada a una sola orden: leer ese fichero. Los arreglos usan otra clave distinta, y el homelab vuelve a comprobar las condiciones por su cuenta.',
+          leccion: 'Cada pieza con el mínimo permiso que necesita, y la otra parte comprobando también.',
+        },
+      ],
+      decisiones: [
+        { titulo: 'La IA nunca tiene terminal', texto: 'Ni escribe ni ejecuta comandos. Borrar datos, tocar el cortafuegos, SSH, contraseñas o restaurar copias pasa siempre por mí.' },
+        { titulo: 'Si no puede avisar, no actúa', texto: 'Para arreglar solo necesita datos recientes y poder avisarme. Si Telegram falla o no sabe si he cancelado, se queda quieto.' },
+        { titulo: 'A Telegram, lo mínimo', texto: 'Solo el nombre y el estado de lo que falla: ni direcciones, ni registros, ni contraseñas.' },
+        { titulo: 'Dos IA que se revisan', texto: 'Codex construye y Claude revisa cada sesión por escrito. Yo hago de mensajero y decido qué se aprueba.' },
+      ],
+      siguiente:
+        'Cuando llegue el mini PC, ATLAS vivirá junto al homelab y se activará el paso 4. Después toca medir allí la IA, ensayar la recuperación y preparar una demostración con datos sintéticos.',
+      notaRepo: 'El repositorio es privado porque describe mi infraestructura: enseño el código y las decisiones bajo petición.',
+    },
+  },
+  {
     slug: 'trading-lab',
     titulo: 'Bots de trading y laboratorio de backtesting',
     categoria: 'Automatización',
@@ -173,8 +245,36 @@ const proyectos = [
     titulo: 'Panel personal',
     categoria: 'Web',
     descripcion:
-      'App web instalable en el móvil con mi agenda de Google Calendar (incluidos los eventos repetidos), tareas, recordatorios, registro del gimnasio y un módulo de hábitos, diario y objetivos. Backend serverless con el estado en un único almacén privado y acceso por código comprobado en tiempo constante.',
-    tecnologias: ['JavaScript', 'PWA', 'Vercel Functions', 'Vercel Blob', 'iCal'],
+      'App web instalable con mi agenda de Google Calendar (incluidos los eventos repetidos), tareas, recordatorios, temporizador de foco y registro del gimnasio, más un «Life OS» con hábitos, diario, revisión semanal y metas. Paleta de comandos con Ctrl+K, deshacer al borrar y modo sin conexión. Se sincroniza entre dispositivos con un backend serverless y un único almacén privado, con acceso por código comprobado en tiempo constante.',
+    tecnologias: ['JavaScript', 'Vite', 'PWA', 'Vercel Functions', 'Vercel Blob', 'iCal', 'Vitest'],
+  },
+  {
+    slug: 'motometeo',
+    titulo: 'MotoMeteo · ¿cojo la moto?',
+    categoria: 'Web',
+    descripcion:
+      'App instalable en el iPhone que da un veredicto para la ida y la vuelta en moto: lluvia, rachas, frío, niebla y avisos oficiales de AEMET, comparando cuatro modelos meteorológicos. Busca una hora mejor, dice qué ponerse y lleva un diario que propone ajustar los umbrales, sin cambiarlos nunca sin permiso. Avisos push con GitHub Actions, sin base de datos y a coste cero.',
+    tecnologias: ['JavaScript', 'PWA', 'Service Worker', 'Web Push', 'Open-Meteo', 'GitHub Actions', 'Docker'],
+  },
+  {
+    slug: 'planetario',
+    titulo: 'Planetario interactivo',
+    categoria: 'Web',
+    descripcion:
+      'El cielo real de tu ciudad en el navegador, en español e inglés: una visita guiada por la noche, «¿merece la pena salir?», calendario de eventos, pasos de la Estación Espacial, el móvil como puntero, un sistema solar en 3D, mitos de 39 constelaciones y un juego para dibujarlas.',
+    tecnologias: ['JavaScript', 'D3', 'Three.js', 'Astronomy Engine', 'GitHub Pages'],
+    enlaces: [
+      { texto: 'Abrir', url: 'https://hugocarrasco08.github.io/planetario/' },
+      { texto: 'Código', url: 'https://github.com/hugocarrasco08/planetario' },
+    ],
+  },
+  {
+    slug: 'hugoverso',
+    titulo: 'HUGOVERSO',
+    categoria: 'Web',
+    descripcion:
+      'Una ciudad en 3D donde cada proyecto es una casa que crece con sus commits. Tiene misiones con experiencia y niveles, paseo en primera persona por doce interiores y monitores 3D que muestran paneles reales. Es una app de escritorio con Electron que vive en la bandeja, y tiene un modo portfolio que oculta los datos personales.',
+    tecnologias: ['Three.js', 'Vite', 'Electron', 'Playwright'],
   },
   {
     slug: 'hyperliquid',

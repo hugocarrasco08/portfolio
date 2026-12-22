@@ -28,5 +28,19 @@ export default function TarjetaProyecto({ proyecto }) {
       </Link>
     )
   }
-  return <article className="tarjeta">{contenido}</article>
+  // Sin página de detalle, los enlaces (demo, código) van sueltos al pie de la tarjeta.
+  return (
+    <article className="tarjeta">
+      {contenido}
+      {proyecto.enlaces && (
+        <div className="tarjeta-enlaces">
+          {proyecto.enlaces.map((e) => (
+            <a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer">
+              {e.texto} ↗
+            </a>
+          ))}
+        </div>
+      )}
+    </article>
+  )
 }
