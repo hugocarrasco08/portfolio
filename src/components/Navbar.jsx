@@ -28,7 +28,7 @@ export default function Navbar() {
       <div className="navbar-dentro">
         <Link to="/" className="logo">
           <span className="prompt">hugo</span>
-          <span className="tenue">@</span>portafoli<span className="tenue">:~$</span>
+          <span className="tenue">@</span>portfolio<span className="tenue">:~$</span>
           <span className="cursor-logo" aria-hidden="true" />
         </Link>
 

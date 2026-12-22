@@ -8,7 +8,7 @@ export default function NoEncontrada() {
   return (
     <section className="seccion primera no-encontrada">
       <pre className="codigo-404">
-        <span className="tenue">hugo@portafoli:~$</span> cd {pathname}
+        <span className="tenue">hugo@portfolio:~$</span> cd {pathname}
         {'\n'}
         <span className="error">bash: cd: {pathname}: No existe el fichero o el directorio</span>
       </pre>

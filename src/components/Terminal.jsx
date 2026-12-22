@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import proyectos from '../data/proyectos.js'
 import { CORREO, ENLACES, HABILIDADES } from '../data/perfil.js'
 
-const PROMPT = 'hugo@portafoli:~$'
+const PROMPT = 'hugo@portfolio:~$'
 
 const AYUDA = [
   ['help', 'muestra esta ayuda'],
@@ -217,7 +217,7 @@ export default function Terminal() {
         <span className="punto rojo" />
         <span className="punto amarillo" />
         <span className="punto verde" />
-        <span className="terminal-titulo">hugo@portafoli — bash</span>
+        <span className="terminal-titulo">hugo@portfolio — bash</span>
       </div>
       <div
         className="terminal-cuerpo"
